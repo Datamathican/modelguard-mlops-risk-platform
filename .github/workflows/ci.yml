@@ -1,0 +1,37 @@
+name: ModelGuard CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install -r requirements-mlflow.txt
+      - run: python -m pytest -q
+      - run: python modelguard.py --mlflow
+      - name: Verify registered versions
+        run: python -c "import json; r=json.load(open('outputs/metrics.json')); assert set(r['registry']) == {'champion','challenger'}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-validation
+          path: outputs/metrics.json
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t modelguard .
+      - name: Smoke test local container
+        run: |
+          docker run -d --name modelguard -p 127.0.0.1:8000:8000 modelguard
+          trap 'docker rm -f modelguard' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8000/health
+          curl --fail -H 'Content-Type: application/json' -d '{"utilisation":0.4,"debt_ratio":0.3,"missed_payments":1}' http://127.0.0.1:8000/predict
