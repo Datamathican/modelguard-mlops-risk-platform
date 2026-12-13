@@ -1,0 +1,32 @@
+{
+  "validation": {
+    "champion": {
+      "auc": 0.7135637941058092,
+      "brier": 0.16553802123646055
+    },
+    "challenger": {
+      "auc": 0.7083361774141539,
+      "brier": 0.1677969971351744
+    }
+  },
+  "heldout": {
+    "champion": {
+      "auc": 0.6963269579005911,
+      "brier": 0.20403868236359057
+    },
+    "challenger": {
+      "auc": 0.6789191207175587,
+      "brier": 0.2096425809934295
+    }
+  },
+  "promotion_gate_passed": false,
+  "selected_candidate": "champion",
+  "feature_psi": {
+    "utilisation": 1.8105993986494682,
+    "debt_ratio": 0.005991699033472966,
+    "missed_payments": 0.00448417762782269
+  },
+  "drift_alert": true,
+  "approval_required": true,
+  "synthetic": true
+}
